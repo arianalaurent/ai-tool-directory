@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A0A0A">
+<title>Income Sprint Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#0A0A0A; --ink:#141414; --line:#2A2A2A; --white:#FFFFFF; --muted:#A8A8A8;
+    --blush:#E8B4B8; --gold:#C9A227; --gold-soft:rgba(201,162,39,.14); --blush-soft:rgba(232,180,184,.14);
+    --ok:#9FD8A8; --radius:14px;
+    --serif:"Playfair Display", Georgia, "Times New Roman", serif;
+    --sans:Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--black);color:var(--white);font-family:var(--sans);-webkit-text-size-adjust:100%}
+  body{padding:0 16px 96px;max-width:880px;margin:0 auto;line-height:1.45}
+  button,input,select{font:inherit;color:inherit}
+  a{color:var(--blush)}
+
+  header.top{padding:28px 0 18px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  h1{font-family:var(--serif);font-weight:800;font-size:clamp(30px,8vw,46px);line-height:1.02;margin:8px 0 6px;letter-spacing:-.01em}
+  h1 em{font-style:italic;color:var(--blush);font-weight:600}
+  .sub{color:var(--muted);font-size:14px;margin:0}
+  .countdown{display:inline-flex;gap:8px;align-items:center;margin-top:14px;padding:6px 12px;border:1px solid var(--gold);border-radius:999px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+  .countdown b{color:var(--white)}
+
+  nav.tabs{position:sticky;top:0;z-index:5;background:var(--black);display:flex;gap:6px;padding:12px 0;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line)}
+  nav.tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .tab[aria-selected="true"]{background:var(--white);color:var(--black);border-color:var(--white)}
+
+  section.panel{display:none;padding-top:20px}
+  section.panel.active{display:block}
+  h2{font-family:var(--serif);font-size:26px;margin:0 0 4px;font-weight:800}
+  h3{font-family:var(--serif);font-size:19px;margin:0;font-weight:600}
+  .hint{color:var(--muted);font-size:13px;margin:0 0 16px}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 18px}
+  .stat{background:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+  .stat .k{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-family:var(--serif);font-size:28px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+  .stat.gold .v{color:var(--gold)} .stat.blush .v{color:var(--blush)}
+
+  .progress-wrap{background:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:18px}
+  .progress-head{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:8px}
+  .progress-head b{font-family:var(--serif);font-size:22px;color:var(--gold)}
+  .bar{height:10px;border-radius:999px;background:#222;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blush),var(--gold));transition:width .35s ease}
+  .sub-bar{margin-top:10px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+
+  .day{border:1px solid var(--line);border-radius:var(--radius);margin-bottom:10px;background:var(--ink);overflow:hidden}
+  .day summary{list-style:none;cursor:pointer;padding:14px;display:flex;align-items:center;gap:12px}
+  .day summary::-webkit-details-marker{display:none}
+  .day .date{flex:0 0 52px;text-align:center;border-right:1px solid var(--line);padding-right:10px}
+  .day .date .dow{font-size:10px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase;font-weight:700}
+  .day .date .num{font-family:var(--serif);font-size:24px;font-weight:800;line-height:1}
+  .day .meta{flex:1;min-width:0}
+  .day .meta .theme{font-size:12px;color:var(--muted)}
+  .day .count{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .day.done .count{color:var(--ok)}
+  .day.today{border-color:var(--gold)}
+  .tag48{font-size:10px;letter-spacing:.12em;text-transform:uppercase;background:var(--blush);color:var(--black);padding:2px 7px;border-radius:999px;font-weight:700;margin-left:6px;vertical-align:middle}
+  .tasks{list-style:none;margin:0;padding:0 14px 12px}
+  .tasks li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid #1E1E1E}
+  .tasks label{display:flex;gap:12px;align-items:flex-start;cursor:pointer;width:100%;font-size:14px}
+  .tasks input{appearance:none;flex:0 0 22px;width:22px;height:22px;border:1.5px solid var(--blush);border-radius:6px;margin:0;display:grid;place-content:center;cursor:pointer}
+  .tasks input:checked{background:var(--gold);border-color:var(--gold)}
+  .tasks input:checked::after{content:"";width:6px;height:11px;border:solid var(--black);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .tasks input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.3)}
+  .tasks .ref{display:block;font-size:11px;color:var(--gold);margin-top:2px;text-decoration:none}
+
+  form.entry{background:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:18px}
+  form.entry .full{grid-column:1/-1}
+  .field label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .field input,.field select{width:100%;background:var(--black);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:44px}
+  .field input:focus,.field select:focus,.tab:focus-visible,.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .btn{background:var(--gold);color:var(--black);border:0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;min-height:44px}
+  .btn.ghost{background:transparent;color:var(--white);border:1px solid var(--line)}
+  .btn.blush{background:var(--blush)}
+  .btn.sm{padding:6px 12px;min-height:32px;font-size:12px}
+  .row-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+  .log{display:flex;flex-direction:column;gap:8px}
+  .item{background:var(--ink);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center}
+  .item .t{font-weight:600}
+  .item .s{font-size:12px;color:var(--muted)}
+  .item .money{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+  .item .money b{font-family:var(--serif);font-size:18px;color:var(--gold)}
+  .item .controls{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid #1E1E1E;padding-top:8px;margin-top:2px}
+  .item select{background:var(--black);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;min-height:32px}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;cursor:pointer;background:transparent;min-height:32px}
+  .pill.on{background:var(--blush-soft);border-color:var(--blush);color:var(--blush)}
+  .pill.paid.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+  .del{margin-left:auto;background:transparent;border:0;color:var(--muted);font-size:12px;cursor:pointer;padding:6px}
+  .del:hover{color:var(--blush)}
+  .status-Applied{color:var(--white)} .status-Verified{color:var(--blush)} .status-Interview{color:var(--gold)} .status-Booked{color:var(--ok)}
+  .empty{color:var(--muted);font-size:13px;text-align:center;padding:22px;border:1px dashed var(--line);border-radius:var(--radius)}
+
+  /* Summary card */
+  .card{background:var(--white);color:var(--black);border-radius:18px;padding:24px 20px;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;inset:0 0 auto 0;height:6px;background:linear-gradient(90deg,var(--blush),var(--gold))}
+  .card .eyebrow{color:#8A6D0F}
+  .card h2{font-size:28px;margin:6px 0 2px}
+  .card .who{font-size:14px;color:#444;margin:0 0 18px}
+  .card .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card .cell{border:1px solid #E4E4E4;border-radius:12px;padding:12px}
+  .card .cell .k{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#666}
+  .card .cell .v{font-family:var(--serif);font-size:30px;font-weight:800;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums}
+  .card .cell.hl{background:var(--black);color:var(--white);border-color:var(--black)}
+  .card .cell.hl .k{color:var(--blush)} .card .cell.hl .v{color:var(--gold)}
+  .card h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:20px 0 6px;color:#8A6D0F}
+  .card ul{margin:0;padding-left:18px;font-size:13px}
+  .card ul li{margin:3px 0}
+  .card .foot{margin-top:18px;font-size:11px;color:#777;border-top:1px solid #EEE;padding-top:10px}
+  .namebox{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .namebox .field{flex:1 1 200px}
+
+  .backup{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--gold);color:var(--black);padding:10px 16px;border-radius:999px;font-weight:700;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  @media (max-width:520px){
+    form.entry{grid-template-columns:1fr}
+    .card .cell .v{font-size:26px}
+  }
+  @media print{
+    @page{margin:12mm}
+    html,body{background:#fff !important;color:#000}
+    body{padding:0;max-width:none}
+    header.top,nav.tabs,.panel:not(#summary),.no-print,.toast{display:none !important}
+    #summary{display:block !important;padding:0}
+    .card{border:1px solid #ddd;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="eyebrow">Braid Barbiana · Chicago · Nov 28 – Dec 6, 2026</div>
+  <h1>9-Day Income <em>Sprint</em></h1>
+  <p class="sub">Fast cash + paycheck work + receipts for the Dec 7 meeting. Everything saves on this device automatically.</p>
+  <div class="countdown" id="countdown"></div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="Sections">
+  <button class="tab" role="tab" data-tab="checklist" aria-selected="true">Checklist</button>
+  <button class="tab" role="tab" data-tab="bookings" aria-selected="false">Booking Log</button>
+  <button class="tab" role="tab" data-tab="apps" aria-selected="false">Job &amp; Shift Log</button>
+  <button class="tab" role="tab" data-tab="summary" aria-selected="false">Dec 7 Summary</button>
+</nav>
+
+<!-- CHECKLIST -->
+<section class="panel active" id="checklist" role="tabpanel">
+  <h2>Action Checklist</h2>
+  <p class="hint">The first 48 hours set the pace. Tap a day to open it, check tasks as you go.</p>
+  <div class="progress-wrap">
+    <div class="progress-head"><span>Sprint progress</span><b id="pctAll">0%</b></div>
+    <div class="bar"><i id="barAll"></i></div>
+    <div class="sub-bar"><span>First 48 hrs: <strong id="pct48">0%</strong></span><span id="countAll">0 / 0 tasks</span></div>
+  </div>
+  <div id="days"></div>
+</section>
+
+<!-- BOOKINGS -->
+<section class="panel" id="bookings" role="tabpanel">
+  <h2>Fast-Cash Booking Log</h2>
+  <p class="hint">Log every client the moment the deposit lands. Tap “Balance paid” after the appointment.</p>
+  <div class="stats">
+    <div class="stat gold"><div class="k">Cash earned</div><div class="v" id="bkEarned">$0</div></div>
+    <div class="stat blush"><div class="k">Total booked</div><div class="v" id="bkBooked">$0</div></div>
+    <div class="stat"><div class="k">Still owed</div><div class="v" id="bkOwed">$0</div></div>
+    <div class="stat"><div class="k">Clients</div><div class="v" id="bkCount">0</div></div>
+  </div>
+  <form class="entry" id="bookingForm" autocomplete="off">
+    <div class="field"><label for="bName">Client name</label><input id="bName" required placeholder="e.g. Tasha M."></div>
+    <div class="field"><label for="bService">Service</label>
+      <select id="bService">
+        <option>Wig Refresh</option><option>Wig Revamp</option><option>Wig Customization</option>
+        <option>Lace-Front Install</option><option>Stitch Feed-In Braids</option><option>Knotless Braids</option>
+        <option>Box Braids</option><option>Soft Locs</option><option>Box-Braid Wig Build</option>
+        <option>Holiday Glam Makeup</option><option>Glam Bundle</option><option>Other</option>
+      </select></div>
+    <div class="field"><label for="bDate">Appointment date</label><input id="bDate" type="date" min="2026-11-28" max="2027-01-31"></div>
+    <div class="field"><label for="bDeposit">Deposit paid ($)</label><input id="bDeposit" type="number" inputmode="decimal" min="0" step="0.01" placeholder="25"></div>
+    <div class="field"><label for="bBalance">Balance due ($)</label><input id="bBalance" type="number" inputmode="decimal" min="0" step="0.01" placeholder="150"></div>
+    <div class="field" style="display:flex;align-items:flex-end"><button class="btn" type="submit" style="width:100%">+ Add booking</button></div>
+  </form>
+  <div class="log" id="bookingList"></div>
+</section>
+
+<!-- APPLICATIONS -->
+<section class="panel" id="apps" role="tabpanel">
+  <h2>Job &amp; Shift Log</h2>
+  <p class="hint">Every application, app approval, interview and booked shift. Toggle “Screenshot” once it’s in your Dec7-Receipts album.</p>
+  <div class="stats">
+    <div class="stat gold"><div class="k">Submitted</div><div class="v" id="apTotal">0</div></div>
+    <div class="stat blush"><div class="k">Verified</div><div class="v" id="apVerified">0</div></div>
+    <div class="stat"><div class="k">Interviews</div><div class="v" id="apInterview">0</div></div>
+    <div class="stat"><div class="k">Shifts booked</div><div class="v" id="apBooked">0</div></div>
+  </div>
+  <form class="entry" id="appForm" autocomplete="off">
+    <div class="field"><label for="aCompany">Company / app</label><input id="aCompany" required list="companyList" placeholder="e.g. Instawork, Hilton Chicago"></div>
+    <datalist id="companyList">
+      <option>Instawork</option><option>Qwick</option><option>Shiftsmart</option><option>Ulta Beauty</option><option>Sephora</option>
+      <option>Sally Beauty</option><option>Target</option><option>Macy's</option><option>Nordstrom</option>
+      <option>Marriott</option><option>Hilton</option><option>Hyatt</option>
+    </datalist>
+    <div class="field"><label for="aRole">Role</label><input id="aRole" required list="roleList" placeholder="e.g. Banquet Server"></div>
+    <datalist id="roleList">
+      <option>Banquet Server</option><option>Banquet Setup</option><option>Food Runner</option><option>Room Attendant</option>
+      <option>Host / Coat Check</option><option>Event Staff</option><option>Seasonal Beauty Advisor</option>
+      <option>Seasonal Sales Associate</option><option>Retail Stocking</option><option>Guest Services Agent</option>
+    </datalist>
+    <div class="field"><label for="aDate">Date applied</label><input id="aDate" type="date" min="2026-11-01" max="2027-01-31"></div>
+    <div class="field"><label for="aStatus">Status</label>
+      <select id="aStatus"><option>Applied</option><option>Verified</option><option>Interview</option><option>Booked</option></select></div>
+    <div class="field full"><button class="btn" type="submit" style="width:100%">+ Add application / shift</button></div>
+  </form>
+  <div class="log" id="appList"></div>
+</section>
+
+<!-- SUMMARY -->
+<section class="panel" id="summary" role="tabpanel">
+  <div class="no-print">
+    <h2>Dec 7 Summary</h2>
+    <p class="hint">Screenshot this card or tap Print / Save as PDF. Numbers update live from your logs.</p>
+    <div class="namebox">
+      <div class="field"><label for="sName">Your name (shows on card)</label><input id="sName" placeholder="[INSERT NAME]"></div>
+      <div class="field"><label for="sGoal">30-day income goal ($)</label><input id="sGoal" type="number" inputmode="decimal" min="0" placeholder="e.g. 1500"></div>
+    </div>
+    <div class="row-actions" style="margin-bottom:16px">
+      <button class="btn" id="printBtn" type="button">Print / Save as PDF</button>
+    </div>
+  </div>
+
+  <article class="card" id="summaryCard">
+    <div class="eyebrow">Income Progress Summary · Nov 28 – Dec 6, 2026</div>
+    <h2>Proactive Income Plan</h2>
+    <p class="who" id="cardWho">Prepared for Dec 7 case management meeting</p>
+    <div class="grid">
+      <div class="cell hl"><div class="k">Applications submitted</div><div class="v" id="cApps">0</div></div>
+      <div class="cell hl"><div class="k">Interviews + shifts lined up</div><div class="v" id="cLined">0</div></div>
+      <div class="cell"><div class="k">Beauty income booked</div><div class="v" id="cBooked">$0</div></div>
+      <div class="cell"><div class="k">Cash already received</div><div class="v" id="cEarned">$0</div></div>
+      <div class="cell"><div class="k">Shift apps verified</div><div class="v" id="cVerified">0</div></div>
+      <div class="cell"><div class="k">Proof screenshots saved</div><div class="v" id="cShots">0</div></div>
+    </div>
+    <h4>Interviews &amp; booked shifts</h4>
+    <ul id="cLinedList"></ul>
+    <h4>Client bookings</h4>
+    <ul id="cBookList"></ul>
+    <h4>Next 30 days</h4>
+    <ul id="cPlan">
+      <li>Work all booked shifts and follow up on every open application within 48 hrs.</li>
+      <li>Secure one steady W-2 seasonal/part-time position with a confirmed start date.</li>
+      <li>Continue holiday beauty bookings through New Year’s; rebook January clients.</li>
+      <li id="cGoalLine">Bring pay stubs and payment screenshots to the next check-in.</li>
+    </ul>
+    <div class="foot" id="cFoot">Sprint checklist completion: 0% · Generated from personal tracker · Supporting screenshots available on request.</div>
+  </article>
+</section>
+
+<div class="backup no-print">
+  <h3>Backup</h3>
+  <p class="hint" style="margin-top:4px">Data lives only in this browser. Download a backup file after each big update — especially before clearing your browser or switching phones.</p>
+  <div class="row-actions">
+    <button class="btn ghost sm" id="exportBtn" type="button">Download backup</button>
+    <label class="btn ghost sm" style="display:inline-flex;align-items:center;cursor:pointer">Restore backup<input id="importFile" type="file" accept="application/json" hidden></label>
+    <button class="btn ghost sm" id="resetBtn" type="button">Reset all</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "incomeSprintDec7_v1";
+
+  var DAYS = [
+    {date:"2026-11-28", dow:"Sat", num:"28", mon:"Nov", theme:"Launch day — set up everything", is48:true, tasks:[
+      ["Create the “Dec7-Receipts” photo album on your phone", "03 · Receipts"],
+      ["Fill in handle, deposit, and open slots in the promo kit; set ONE price per service", "01 · Menu"],
+      ["Post the Booking Policy + menu to IG highlights / pinned post", "01 · Policy"],
+      ["Post Caption 1 (scarcity) on Instagram + TikTok with Chicago hashtags", "01 · Caption 1"],
+      ["Sign up for Instawork, Qwick and Shiftsmart; paste shift app bio", "02 · Bio"],
+      ["Finalize Resume A (Hospitality) + Resume B (Retail); save as PDF", "02 · Resumes"],
+      ["Run Indeed strings; apply to 5 jobs posted in last 3 days", "02 · Search"],
+      ["Start Illinois Food Handler course", "02 · Resume A note"],
+      ["Log every application in this tracker + screenshot confirmations", "04 · Tracker"]
+    ]},
+    {date:"2026-11-29", dow:"Sun", num:"29", mon:"Nov", theme:"Content + shift app approvals", is48:true, tasks:[
+      ["Film + post the 15–20 sec box-braid wig / glam reveal Reel/TikTok", "01 · Script"],
+      ["Post Facebook Group Post 1 in 3 Chicago beauty/community groups (check rules)", "01 · FB Post 1"],
+      ["Answer every DM within 1 hour using the price + deposit scripts", "01 · DM Pack"],
+      ["Finish Food Handler cert; upload to Instawork/Qwick", "02"],
+      ["Complete Shiftsmart trainings + book Qwick review/interview", "02 · Checklist"],
+      ["Apply to 5 retail roles (Ulta, Sephora, Sally Beauty, Target, Macy's, Nordstrom)", "02 · Search"],
+      ["Grab your first available shift in an app", "02"],
+      ["Screenshot all approvals + deposits to Dec7-Receipts", "03 · Receipts"]
+    ]},
+    {date:"2026-11-30", dow:"Mon", num:"30", mon:"Nov", theme:"Loop walk-ins (Red/Pink Line)", tasks:[
+      ["Apply online first: 3 Loop hotels + State St retailers", "02 · Hiring note"],
+      ["Walk in 10 AM–2 PM: State St (Macy's, Target, Ulta) + 2 Loop hotels — use 20-sec pitch", "02 · Walk-in"],
+      ["Send hiring manager message (3a) for every application today", "02 · 3a"],
+      ["Post Caption 2 (wig revamp angle)", "01 · Caption 2"],
+      ["Send confirmations + prep instructions to booked clients", "01 · DM (c)"],
+      ["Run 6 PM search refresh; apply to 3 new posts", "02 · Daily rhythm"]
+    ]},
+    {date:"2026-12-01", dow:"Tue", num:"1", mon:"Dec", theme:"River North + Mag Mile hotels", tasks:[
+      ["Walk-ins: River North / Mag Mile hotels (Grand or Chicago Red Line)", "02 · Walk-in"],
+      ["Send 48-hr follow-ups on Sat/Sun applications", "02 · 3b"],
+      ["Post Facebook Group Post 2 (helpful offer)", "01 · FB Post 2"],
+      ["Send day-before reminders to tomorrow’s clients", "01 · DM (d)"],
+      ["Apply to 5 more jobs (Indeed + LinkedIn strings)", "02 · Search"],
+      ["Update statuses in Job & Shift Log", "04 · Tracker"]
+    ]},
+    {date:"2026-12-02", dow:"Wed", num:"2", mon:"Dec", theme:"West Loop + work shifts", tasks:[
+      ["Work booked shift / client appointment — arrive 15 min early", ""],
+      ["West Loop walk-ins / applications (Pink Line Clinton or Morgan)", "02 · Walk-in"],
+      ["Apply to 5 jobs; message hiring managers", "02 · 3a"],
+      ["Post a story: client result or process clip + “[#] slots left”", "01"],
+      ["Screenshot shift completion + payouts", "03 · Receipts"]
+    ]},
+    {date:"2026-12-03", dow:"Thu", num:"3", mon:"Dec", theme:"North Side retail (Lakeview / Edgewater)", tasks:[
+      ["Walk-ins: Lakeview & Edgewater retail (Belmont / Addison / Bryn Mawr Red Line)", "02 · Walk-in"],
+      ["Attend / schedule interviews; send thank-you within 2 hrs", "02 · 3c"],
+      ["Send 48-hr follow-ups on Mon–Tue applications", "02 · 3b"],
+      ["Send day-before reminders to weekend clients", "01 · DM (d)"],
+      ["Pick up 1–2 weekend shifts in apps", "02"]
+    ]},
+    {date:"2026-12-04", dow:"Fri", num:"4", mon:"Dec", theme:"Earn + convert", tasks:[
+      ["Work shifts / clients; collect balances and mark them paid here", "04 · Booking Log"],
+      ["Send thank-yous for any interviews; confirm start dates/paperwork", "02 · 3c"],
+      ["Post last-call scarcity post: “Final slots before Dec 6”", "01 · Caption 1"],
+      ["Apply to 3 more jobs (posted last 24 hrs)", "02 · Search"]
+    ]},
+    {date:"2026-12-05", dow:"Sat", num:"5", mon:"Dec", theme:"Peak earning day", tasks:[
+      ["Work clients / weekend shifts", ""],
+      ["Ask every client for a story tag/review + offer January rebooking", "01 · DM (e)"],
+      ["Screenshot all deposits, balances and shift earnings", "03 · Receipts"],
+      ["Update every status in the Job & Shift Log", "04 · Tracker"]
+    ]},
+    {date:"2026-12-06", dow:"Sun", num:"6", mon:"Dec", theme:"Package the receipts", tasks:[
+      ["Screenshot Indeed “My Jobs → Applied” list", "03 · Receipts"],
+      ["Check every “Screenshot” toggle; fill any gaps in Dec7-Receipts", "04 · Tracker"],
+      ["Open Dec 7 Summary → Print / Save as PDF (and screenshot it)", "04 · Summary"],
+      ["Fill in talking-point numbers + 30-day plan targets", "03 · Talking Points"],
+      ["Write simple budget: expected income Dec 7–Jan 6 vs. required payments", "03 · Receipts"],
+      ["Prep bag: ID, notices, printed summary, notebook; lay out outfit; sleep early", "03"]
+    ]}
+  ];
+
+  var DEFAULT = {tasks:{}, bookings:[], apps:[], name:"", goal:""};
+  var state = load();
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return clone(DEFAULT);
+      var s = JSON.parse(raw);
+      return {tasks:s.tasks||{}, bookings:Array.isArray(s.bookings)?s.bookings:[], apps:Array.isArray(s.apps)?s.apps:[], name:s.name||"", goal:s.goal||""};
+    }catch(e){ return clone(DEFAULT); }
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ toast("Couldn’t save — download a backup"); } }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+  function $(id){ return document.getElementById(id); }
+  function num(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; }
+  function money(n){ return "$" + n.toLocaleString("en-US",{minimumFractionDigits: n%1 ? 2 : 0, maximumFractionDigits:2}); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function fmtDate(d){ if(!d) return "No date"; var p=d.split("-"); var m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+p[1]-1]; return m+" "+(+p[2]); }
+  function todayISO(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  var tt; function toast(msg){ var t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove("show");},1800); }
+
+  /* Countdown */
+  function renderCountdown(){
+    var meet = new Date(2026,11,7); var now = new Date(); now.setHours(0,0,0,0);
+    var diff = Math.round((meet-now)/86400000);
+    $("countdown").innerHTML = diff>1 ? "<b>"+diff+" days</b> to Dec 7 meeting" : diff===1 ? "<b>Tomorrow</b> is the Dec 7 meeting" : diff===0 ? "<b>Today</b> — you’ve got this" : "Sprint complete";
+  }
+
+  /* Checklist */
+  function renderDays(){
+    var today = todayISO(), html = "";
+    DAYS.forEach(function(d, di){
+      var done = d.tasks.filter(function(_,ti){return state.tasks["d"+di+"t"+ti];}).length;
+      var isToday = d.date===today;
+      var open = isToday || (today < DAYS[0].date && di===0) || (today > DAYS[DAYS.length-1].date && false);
+      html += '<details class="day'+(done===d.tasks.length?' done':'')+(isToday?' today':'')+'" data-day="'+di+'"'+(open?' open':'')+'>'+
+        '<summary><div class="date"><div class="dow">'+d.dow+'</div><div class="num">'+d.num+'</div></div>'+
+        '<div class="meta"><h3>'+d.mon+' '+d.num+(d.is48?'<span class="tag48">48 hr</span>':'')+(isToday?'<span class="tag48" style="background:var(--gold)">Today</span>':'')+'</h3><div class="theme">'+esc(d.theme)+'</div></div>'+
+        '<div class="count">'+done+'/'+d.tasks.length+'</div></summary><ul class="tasks">';
+      d.tasks.forEach(function(t, ti){
+        var id="d"+di+"t"+ti;
+        html += '<li><label><input type="checkbox" data-task="'+id+'"'+(state.tasks[id]?' checked':'')+'><span>'+esc(t[0])+(t[1]?'<span class="ref">'+esc(t[1])+'</span>':'')+'</span></label></li>';
+      });
+      html += '</ul></details>';
+    });
+    $("days").innerHTML = html;
+    renderProgress();
+  }
+  function renderProgress(){
+    var all=0, done=0, all48=0, done48=0;
+    DAYS.forEach(function(d,di){ d.tasks.forEach(function(_,ti){ var c=!!state.tasks["d"+di+"t"+ti]; all++; if(c)done++; if(d.is48){all48++; if(c)done48++;} }); });
+    var p = all?Math.round(done/all*100):0;
+    $("pctAll").textContent=p+"%"; $("barAll").style.width=p+"%";
+    $("pct48").textContent=(all48?Math.round(done48/all48*100):0)+"%";
+    $("countAll").textContent=done+" / "+all+" tasks";
+    return p;
+  }
+  $("days").addEventListener("change", function(e){
+    var id = e.target.getAttribute("data-task"); if(!id) return;
+    state.tasks[id] = e.target.checked; save();
+    var det = e.target.closest(".day"), di = +det.getAttribute("data-day");
+    var d = DAYS[di], done = d.tasks.filter(function(_,ti){return state.tasks["d"+di+"t"+ti];}).length;
+    det.querySelector(".count").textContent = done+"/"+d.tasks.length;
+    det.classList.toggle("done", done===d.tasks.length);
+    renderProgress(); renderSummary();
+  });
+
+  /* Bookings */
+  function bookingTotals(){
+    var earned=0, booked=0, owed=0;
+    state.bookings.forEach(function(b){ var dep=num(b.deposit), bal=num(b.balance); booked+=dep+bal; earned+=dep+(b.balancePaid?bal:0); if(!b.balancePaid) owed+=bal; });
+    return {earned:earned, booked:booked, owed:owed, count:state.bookings.length};
+  }
+  function renderBookings(){
+    var t=bookingTotals();
+    $("bkEarned").textContent=money(t.earned); $("bkBooked").textContent=money(t.booked);
+    $("bkOwed").textContent=money(t.owed); $("bkCount").textContent=t.count;
+    var list = state.bookings.slice().sort(function(a,b){return (a.date||"9").localeCompare(b.date||"9");});
+    $("bookingList").innerHTML = list.length ? list.map(function(b){
+      var dep=num(b.deposit), bal=num(b.balance);
+      return '<div class="item"><div><div class="t">'+esc(b.name)+'</div><div class="s">'+esc(b.service)+' · '+fmtDate(b.date)+'</div></div>'+
+        '<div class="money"><b>'+money(dep+bal)+'</b><div class="s">Dep '+money(dep)+' · Bal '+money(bal)+'</div></div>'+
+        '<div class="controls"><button type="button" class="pill paid'+(b.balancePaid?' on':'')+'" data-act="paid" data-id="'+b.id+'">'+(b.balancePaid?'✓ Balance paid':'Balance paid?')+'</button>'+
+        '<button type="button" class="pill'+(b.shot?' on':'')+'" data-act="bshot" data-id="'+b.id+'">'+(b.shot?'✓ Screenshot':'Screenshot')+'</button>'+
+        '<button type="button" class="del" data-act="bdel" data-id="'+b.id+'" aria-label="Delete booking">Delete</button></div></div>';
+    }).join("") : '<div class="empty">No bookings yet. Your first deposit goes here 💸</div>';
+  }
+  $("bookingForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name=$("bName").value.trim(); if(!name) return;
+    state.bookings.push({id:uid(), name:name, service:$("bService").value, date:$("bDate").value, deposit:num($("bDeposit").value), balance:num($("bBalance").value), balancePaid:false, shot:false});
+    save(); e.target.reset(); renderBookings(); renderSummary(); toast("Booking added");
+  });
+  $("bookingList").addEventListener("click", function(e){
+    var btn=e.target.closest("[data-act]"); if(!btn) return;
+    var id=btn.getAttribute("data-id"), act=btn.getAttribute("data-act");
+    var b=state.bookings.find(function(x){return x.id===id;}); if(!b) return;
+    if(act==="paid") b.balancePaid=!b.balancePaid;
+    if(act==="bshot") b.shot=!b.shot;
+    if(act==="bdel"){ if(!confirm("Delete booking for "+b.name+"?")) return; state.bookings=state.bookings.filter(function(x){return x.id!==id;}); }
+    save(); renderBookings(); renderSummary();
+  });
+
+  /* Applications */
+  var STATUSES=["Applied","Verified","Interview","Booked"];
+  function appTotals(){
+    var c={total:state.apps.length, Verified:0, Interview:0, Booked:0, shots:0};
+    state.apps.forEach(function(a){ if(c[a.status]!=null) c[a.status]++; if(a.shot) c.shots++; });
+    return c;
+  }
+  function renderApps(){
+    var c=appTotals();
+    $("apTotal").textContent=c.total; $("apVerified").textContent=c.Verified;
+    $("apInterview").textContent=c.Interview; $("apBooked").textContent=c.Booked;
+    var list=state.apps.slice().sort(function(a,b){return (b.date||"").localeCompare(a.date||"");});
+    $("appList").innerHTML = list.length ? list.map(function(a){
+      return '<div class="item"><div><div class="t">'+esc(a.company)+'</div><div class="s">'+esc(a.role)+' · Applied '+fmtDate(a.date)+'</div></div>'+
+        '<div class="money status-'+esc(a.status)+'" style="font-weight:700">'+esc(a.status)+'</div>'+
+        '<div class="controls"><select data-act="status" data-id="'+a.id+'" aria-label="Status">'+STATUSES.map(function(s){return '<option'+(s===a.status?' selected':'')+'>'+s+'</option>';}).join("")+'</select>'+
+        '<button type="button" class="pill'+(a.shot?' on':'')+'" data-act="ashot" data-id="'+a.id+'">'+(a.shot?'✓ Screenshot saved':'Screenshot saved?')+'</button>'+
+        '<button type="button" class="del" data-act="adel" data-id="'+a.id+'" aria-label="Delete application">Delete</button></div></div>';
+    }).join("") : '<div class="empty">No applications yet. Aim for 5 today ✨</div>';
+  }
+  $("appForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var company=$("aCompany").value.trim(), role=$("aRole").value.trim(); if(!company||!role) return;
+    state.apps.push({id:uid(), company:company, role:role, date:$("aDate").value||todayISO(), status:$("aStatus").value, shot:false});
+    save(); e.target.reset(); $("aDate").value=todayISO(); renderApps(); renderSummary(); toast("Logged — now screenshot it");
+  });
+  $("appList").addEventListener("click", function(e){
+    var btn=e.target.closest("button[data-act]"); if(!btn) return;
+    var id=btn.getAttribute("data-id"), act=btn.getAttribute("data-act");
+    var a=state.apps.find(function(x){return x.id===id;}); if(!a) return;
+    if(act==="ashot") a.shot=!a.shot;
+    if(act==="adel"){ if(!confirm("Delete "+a.company+" – "+a.role+"?")) return; state.apps=state.apps.filter(function(x){return x.id!==id;}); }
+    save(); renderApps(); renderSummary();
+  });
+  $("appList").addEventListener("change", function(e){
+    if(e.target.getAttribute("data-act")!=="status") return;
+    var a=state.apps.find(function(x){return x.id===e.target.getAttribute("data-id");}); if(!a) return;
+    a.status=e.target.value; save(); renderApps(); renderSummary();
+  });
+
+  /* Summary */
+  function renderSummary(){
+    var b=bookingTotals(), c=appTotals();
+    $("cApps").textContent=c.total;
+    $("cLined").textContent=c.Interview+c.Booked;
+    $("cBooked").textContent=money(b.booked);
+    $("cEarned").textContent=money(b.earned);
+    $("cVerified").textContent=c.Verified;
+    var bshots=state.bookings.filter(function(x){return x.shot;}).length;
+    $("cShots").textContent=c.shots+bshots;
+    $("cardWho").textContent=(state.name? state.name+" · " : "")+"Prepared for Dec 7, 2026 case management meeting";
+    var lined=state.apps.filter(function(a){return a.status==="Interview"||a.status==="Booked";});
+    $("cLinedList").innerHTML = lined.length ? lined.map(function(a){return "<li><strong>"+esc(a.company)+"</strong> — "+esc(a.role)+" ("+(a.status==="Booked"?"shift booked":"interview")+")</li>";}).join("") : "<li>Follow-ups in progress on all submitted applications.</li>";
+    var bk=state.bookings.slice().sort(function(x,y){return (x.date||"9").localeCompare(y.date||"9");});
+    $("cBookList").innerHTML = bk.length ? bk.map(function(x){
+      var initial = esc((x.name||"").trim().split(/\s+/).map(function(w,i){return i===0?w:w.charAt(0)+".";}).join(" "));
+      return "<li>"+fmtDate(x.date)+" · "+esc(x.service)+" · "+money(num(x.deposit)+num(x.balance))+(x.balancePaid?" (paid in full)":" (deposit received)")+" — "+initial+"</li>";
+    }).join("") : "<li>Holiday booking promotion active; deposits logged as received.</li>";
+    var g=num(state.goal);
+    $("cGoalLine").textContent = g ? "Target: "+money(g)+" in combined income by Jan 6, 2027; bring pay stubs and payment screenshots to the next check-in." : "Bring pay stubs and payment screenshots to the next check-in.";
+    $("cFoot").textContent="Sprint checklist completion: "+renderProgress()+"% · Generated "+fmtDate(todayISO())+" from personal tracker · Supporting screenshots available on request.";
+  }
+  $("sName").addEventListener("input", function(e){ state.name=e.target.value; save(); renderSummary(); });
+  $("sGoal").addEventListener("input", function(e){ state.goal=e.target.value; save(); renderSummary(); });
+  $("printBtn").addEventListener("click", function(){ window.print(); });
+
+  /* Tabs */
+  function showTab(name){
+    document.querySelectorAll(".tab").forEach(function(t){ t.setAttribute("aria-selected", t.getAttribute("data-tab")===name ? "true":"false"); });
+    document.querySelectorAll(".panel").forEach(function(p){ p.classList.toggle("active", p.id===name); });
+    try{ localStorage.setItem(KEY+"_tab", name); }catch(e){}
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll(".tab").forEach(function(t){ t.addEventListener("click", function(){ showTab(t.getAttribute("data-tab")); }); });
+
+  /* Backup */
+  $("exportBtn").addEventListener("click", function(){
+    var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="income-sprint-backup-"+todayISO()+".json";
+    document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},500);
+  });
+  $("importFile").addEventListener("change", function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var r=new FileReader();
+    r.onload=function(){ try{ var s=JSON.parse(r.result); state={tasks:s.tasks||{}, bookings:s.bookings||[], apps:s.apps||[], name:s.name||"", goal:s.goal||""}; save(); init(); toast("Backup restored"); }catch(err){ toast("That file didn’t work"); } };
+    r.readAsText(f); e.target.value="";
+  });
+  $("resetBtn").addEventListener("click", function(){
+    if(!confirm("Erase ALL tasks, bookings and applications on this device? Download a backup first if unsure.")) return;
+    state=clone(DEFAULT); save(); init(); toast("Reset");
+  });
+
+  function init(){
+    renderCountdown(); renderDays(); renderBookings(); renderApps();
+    $("sName").value=state.name; $("sGoal").value=state.goal; $("aDate").value=todayISO();
+    renderSummary();
+  }
+  init();
+  try{ var last=localStorage.getItem(KEY+"_tab"); if(last && $(last)) showTab(last); }catch(e){}
+})();
+</script>
+</body>
+</html>
