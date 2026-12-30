@@ -86,7 +86,7 @@ export function drillView(root, id, q) {
     let start = null;
     if (s) {
       const slo = Math.max(lo, s.lo + s.shift), shi = Math.min(hi, s.hi + s.shift);
-      if (shi - slo >= width) { lo = slo; hi = shi; }
+      if (shi - slo >= width && !d.zone) { lo = slo; hi = shi; }
       start = Math.round((slo + shi) / 2 - (pat.span[0] + pat.span[1]) / 2);
     }
     if (d.zone === 'high') start = hi - pat.span[1] - Math.min(cfg.reps - 1, 7);
@@ -223,6 +223,7 @@ export function drillView(root, id, q) {
 
   function finish() {
     const r = run;
+    if (!r.preview && audioCtx().currentTime - r.singAt > r.pat.length / 2 && r.rounds.length <= r.i) { r.rounds.push(scoreFrames(r.frames, state.tol)); r.all.push(...r.frames); }
     if (r.preview || !r.rounds.length) return stop();
     const res = scoreFrames(r.all, state.tol);
     const scored = r.useMic && d.scored !== false;

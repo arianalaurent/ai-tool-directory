@@ -118,7 +118,7 @@ export function takeList(el, { songId = null, compare = true } = {}) {
     const max = Math.max(ab[0].dur, ab[1].dur);
     const Y = (m) => h - 6 - ((Math.max(lo, Math.min(hi, m)) - lo) / (hi - lo)) * (h - 12);
     drawLanes(g, w, lo, hi, Y);
-    ab.forEach((t, i) => drawTrace(g, t.trace.map((m, k) => (m ? { m, x: 36 + ((k / t.trace.length) * t.dur / max) * (w - 44), y: Y(m) } : null)), i ? C.sage : C.rose, 2));
+    ab.forEach((t, i) => drawTrace(g, t.trace.map((m, k) => (m ? { m, x: 40 + ((k / t.trace.length) * t.dur / max) * (w - 48), y: Y(m) } : null)), i ? C.sage : C.rose, 2));
   }
 
   el.onclick = async (e) => {
@@ -189,7 +189,7 @@ function journalView(body) {
     <button class="btn primary">Save entry</button>
   </form>
   <section class="group grid two-col">
-    <div class="card"><h3>Practice, last 14 days</h3><p class="muted">${total} minute${total === 1 ? '' : 's'} in total</p>
+    <div class="card"><h3>Practice, last 14 days</h3><p class="muted">${total === 0 && mins.some(Boolean) ? 'Under a minute' : `${total} minute${total === 1 ? '' : 's'}`} in total</p>
       <div class="bars" role="img" aria-label="Minutes practiced per day">${mins.map((m, i) => `<div title="${fmtDate(days[i])}: ${Math.round(m)} min"><i style="height:${m ? Math.max(4, (m / top) * 100) : 0}%"></i></div>`).join('')}</div>
       <div class="row between small muted"><span>${fmtDate(days[0])}</span><span>Today</span></div></div>
     <div class="card"><h3>Pitch scores</h3>${scores.length ? `<p class="muted">Average ${avg(scores)}% over your last ${scores.length} drill${scores.length === 1 ? '' : 's'}</p>

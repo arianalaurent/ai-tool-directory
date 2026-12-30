@@ -104,12 +104,13 @@ export function drawLanes(g, w, lo, hi, y, flats = false) {
   g.font = '11px system-ui, sans-serif';
   g.textBaseline = 'middle';
   const gap = Math.abs(y(lo) - y(lo + 1));
+  let lastY = Infinity;
   for (let m = Math.ceil(lo); m <= hi; m++) {
     const major = m % 12 === 0 || m % 12 === 7;
     if (gap < 9 && !major) continue;
     g.fillStyle = C.line;
     g.fillRect(0, y(m), w, 1);
-    if (gap >= 13 || major || (gap >= 9 && !isBlack(m))) { g.fillStyle = C.mute; g.fillText(noteName(m, flats), 6, y(m) - 7); }
+    if ((gap >= 14 || major || (gap >= 9 && !isBlack(m))) && lastY - y(m) >= 13 && y(m) > 6) { g.fillStyle = C.mute; g.fillText(noteName(m, flats), 6, y(m)); lastY = y(m); }
   }
 }
 

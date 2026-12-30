@@ -17,15 +17,15 @@ export function saveZone(lo, hi) {
 
 export function voiceView(root) {
   root.innerHTML = `<header class="head"><h1>your voice</h1><p>Check in with your range each day. Drills and song keys follow whatever feels comfortable.</p></header>
-  <div class="split">
+  <div class="split flip">
     <div class="stack">
       <section class="card"><div class="row between"><h2>live pitch</h2><button class="btn primary" id="micbtn">Turn on mic</button></div>
         <div id="tun">${tunerHTML()}</div><canvas id="trace" class="trace" aria-label="Pitch over the last few seconds"></canvas></section>
       <section class="card"><h2>keyboard</h2><p class="muted small">Tap a key to hear it. The lit key is the note you’re singing.</p><div id="kb" class="kbwrap"></div></section>
+      <section class="card"><h2>history</h2><div id="hist"></div></section>
     </div>
     <aside class="stack">
       <section class="card" id="check"></section>
-      <section class="card"><h2>history</h2><div id="hist"></div></section>
     </aside>
   </div>`;
   const el = (x) => $('#' + x, root);

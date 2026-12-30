@@ -17,7 +17,7 @@ export function audioCtx() {
     const h = [0, 1, 0.55, 0.32, 0.2, 0.12, 0.08, 0.05, 0.03, 0.02];
     wave = ctx.createPeriodicWave(new Float32Array(h.length), Float32Array.from(h));
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
   return ctx;
 }
 
